@@ -1,8 +1,7 @@
 # core_engine.py
 # ------------------------------------------------------------------------------------------------
-# نسخه نهایی و کامل: مجهز به سیستم ضد غبار (Anti-Dust Logic) + Hector API
+# نسخه نهایی و کامل: مجهز به سیستم ضد غبار (Anti-Dust Logic) + Hector API + Raw Gap Logging
 # ویژگی حیاتی: قبل از ارسال سفارش، سود واقعی را با کسر "غبار غیرقابل فروش" محاسبه می‌کند.
-# اگر (سود فروش - ارزش غبار) منفی باشد، معامله انجام نمی‌شود.
 # ------------------------------------------------------------------------------------------------
 
 import wallex_client
@@ -433,6 +432,9 @@ def run_scanner_cycle(shared_state, lock):
                 # محاسبه گپ خام (صرفاً جهت اطلاع)
                 implied_usdt = coin_tmn_ask / coin_usdt_ask
                 
+                # --- NEW: محاسبه دقیق درصد گپ برای لاگ ---
+                raw_gap_percent = ((implied_usdt - actual_usdt_ask) / actual_usdt_ask) * 100
+                
                 # --- Anti-Dust Pre-Check ---
                 precision = MARKET_PRECISIONS.get(tmn_sym, 2)
                 
@@ -459,6 +461,11 @@ def run_scanner_cycle(shared_state, lock):
                 if real_pnl_pct >= MIN_NET_PROFIT_PERCENT and real_pnl_tmn > 0:
                     
                     print(f"💎 [SIGNAL] Valid BUY {coin}")
+                    
+                    # --- این خط جدید اضافه شده است ---
+                    print(f"   📊 Raw Market Gap: {raw_gap_percent:.2f}%") 
+                    # ---------------------------------
+                    
                     print(f"   ✅ Real Net Profit (After Dust): {real_pnl_pct:.2f}% | {real_pnl_tmn:.0f} TMN")
                     print(f"   🗑️ Dust Cost Impact: -{dust_loss:.0f} TMN")
                     
